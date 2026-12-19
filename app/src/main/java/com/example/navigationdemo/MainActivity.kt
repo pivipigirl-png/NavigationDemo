@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -19,6 +18,17 @@ import com.example.navigationdemo.screens.Home
 import com.example.navigationdemo.screens.Profile
 import com.example.navigationdemo.screens.Welcome
 import com.example.navigationdemo.ui.theme.NavigationDemoTheme
+import kotlinx.serialization.Serializable
+
+// --- Ключи навигации ---
+@Serializable
+data object Home : NavKey
+
+@Serializable
+data class Welcome(val name: String) : NavKey
+
+@Serializable
+data object Profile : NavKey
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,22 +58,22 @@ fun MainScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    val provider = entryProvider<NavKey> {
+        entry<HomeScreen> {
+            Home(onNavigation)
+        }
+        entry<WelcomeScreen> { key ->
+            Welcome(onNavigation, key.name)
+        }
+        entry<ProfileScreen> {
+            Profile(onClearBackStack)
+        }
+    }
+
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
-        entryProvider = entryProvider {
-            entry<HomeScreen> {
-                Home(onNavigation)
-            }
-            entry<WelcomeScreen>(
-                metadata = mapOf("extraDataKey" to "extraDataValue")
-            ) { key ->
-                Welcome(onNavigation, key.name)
-            }
-            entry<ProfileScreen> {
-                Profile(onClearBackStack)
-            }
-        }
+        entryProvider = provider
     )
 }
 

@@ -44,6 +44,7 @@ fun Home(onNavigation: (NavKey) -> Unit) {
                 onNavigation(WelcomeScreen(userName))
             }) {
                 Text(text = "Register")
+
             }
         }
     }
